@@ -71,8 +71,14 @@ operations.forEach((key) => {
 
 const equal = document.querySelector('.equal');
 equal.addEventListener('click', () => {
-    result = operate(calcMemory.operation, calcMemory.previousNum, display.textContent); // fill in later
-    return updateDisplay(result);
+    results = String(operate(calcMemory.operation, calcMemory.previousNum, display.textContent));
+    const parts = results.split('.');
+    if (parts[1] === undefined) {
+        return updateDisplay(results);
+    } else if (parts[1].length > 5) {
+        return updateDisplay(Number(results).toFixed(5));
+    }
+    return updateDisplay(results);
 })
 
 const clear = document.querySelector('.clear');
