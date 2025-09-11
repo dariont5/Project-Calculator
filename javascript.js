@@ -19,27 +19,6 @@ function operate(operation, num1, num2) {
     return operation(num1, num2);
 }
 
-const calcMemory = {
-    previousNum: null,
-    currentNum: null,
-    resetOnClick: true,
-    operation: null,
-    calculted: true,
-}
-
-function manageCalculatorNumbers(num) {
-    if (calcMemory.previousNum === null) {
-        calcMemory.previousNum = null;
-    }
-    else if (calcMemory.calculted === false) {
-        calcMemory.currentNum = display.textContent;
-        display.textContent = operate(calcMemory.operation, calcMemory.currentNum, calcMemory.previousNum);
-        calcMemory.previousNum = display.textContent;
-    } else if (calcMemory.calculted === true) {
-        calcMemory.previousNum = num;
-    }
-}
-
 const display = document.querySelector('.display');
 function updateDisplay(num) {
     display.textContent = num;
@@ -51,6 +30,7 @@ numKeys.forEach((key) => {
         return;
     }
     key.addEventListener('click',() => {
+        calcMemory.continue = true;
         if (calcMemory.resetOnClick === true) {
             display.textContent = '';
             const append = display.textContent + key.textContent;
@@ -77,60 +57,90 @@ decimalKey.addEventListener('click', () => {
     }
 })
 
-const operations = document.querySelectorAll('.op');
-operations.forEach((key) => {
-    key.addEventListener('click', () => {
-        manageCalculatorNumbers(display.textContent);
-        if (key.textContent === '+') {
-            calcMemory.operation = add;
-            calcMemory.resetOnClick = true;
-            calcMemory.calculted = false;
-        } else if (key.textContent === '-') {
-            calcMemory.operation = subtract;
-            calcMemory.resetOnClick = true;
-            calcMemory.calculted = false;
-        } else if (key.textContent === '*') {
-            calcMemory.operation = multiply;
-            calcMemory.resetOnClick = true;
-            calcMemory.calculted = false;
-        } else if (key.textContent === '/') {
-            calcMemory.operation = divide;
-            calcMemory.resetOnClick = true;
-            calcMemory.calculted = false;
-        }
-    })
-})
+const calcMemory = {
+    previousNum: null,
+    currentNum: null,
+    resetOnClick: true,
+    operation: null,
+    continue: true,
+    hold: false,
+}
 
+function manageCalculatorNumbers(num) {
+    if (calcMemory.previousNum === null) {
+        calcMemory.previousNum = num;
+    } else if (calcMemory.hold === true && calcMemory.continue === true){
+        let results;
+        results = operate(calcMemory.operation, calcMemory.previousNum, calcMemory.currentNum);
+        calcMemory.previousNum = results;
+        results = rounding(results);
+        updateDisplay(results);
+    } else if (calcMemory.continue === true) {
+        calcMemory.currentNum = display.textContent;
+        let results;
+        results = operate(calcMemory.operation, calcMemory.previousNum, calcMemory.currentNum);
+        calcMemory.previousNum = results;
+        results = rounding(results);
+        updateDisplay(results);
+    }
+}
 
+function operationFunctionMatching(operation) {
+    if (operation === '+') {
+        calcMemory.operation = add;
+    } else if (operation === '-') {
+        calcMemory.operation = subtract;
+    } else if (operation === '*') {
+        calcMemory.operation = multiply;
+    } else if (operation === '/') {
+        calcMemory.operation = divide;
+    }
+}
 
-const equal = document.querySelector('.equal');
-equal.addEventListener('click', () => {
-    results = operate(calcMemory.operation, calcMemory.previousNum, display.textContent);
-    calcMemory.calculted = true;
-    // calcMemory.previousNum = results;
+function rounding(results) {
     results = String(results);
     const parts = results.split('.');
     if (parts[1] === undefined) {
-        return updateDisplay(results);
+        return results;
     } else if (parts[1].length > 5) {
-        return updateDisplay(Number(results).toFixed(5));
+        return Number(results).toFixed(5);
     }
-    return updateDisplay(results);
+    return results;
+}
+
+const operations = document.querySelectorAll('.op');
+operations.forEach((key) => {
+    key.addEventListener('click', () => {
+        calcMemory.resetOnClick = true;
+        manageCalculatorNumbers(display.textContent);
+        operationFunctionMatching(key.textContent);
+        calcMemory.continue = false;
+        calcMemory.hold = false;
+    })
+})
+
+const equal = document.querySelector('.equal');
+equal.addEventListener('click', () => {
+    calcMemory.continue = true;
+    if (calcMemory.previousNum === null) {
+        return
+    }
+    manageCalculatorNumbers(display.textContent);
+    calcMemory.hold = true;
+    calcMemory.continue = false;
+    calcMemory.resetOnClick = true;
 })
 
 const clear = document.querySelector('.clear');
 clear.addEventListener('click', () => {
     display.textContent = '0';
     calcMemory.previousNum = null;
-    calcMemory.operation = null;
+    calcMemory.currentNum = null;
     calcMemory.resetOnClick = true;
+    calcMemory.operation = null;
+    calcMemory.continue = true;
+    calcMemory.hold = false;
 })
 
 /*
-5 + 10 = solved
-5 + 17 + 3 - not solved:
-prev:5
-curr: 17
-reset: 
-operation:+
-calc:false */
+when should current num change? only if */
