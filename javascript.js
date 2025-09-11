@@ -36,6 +36,10 @@ numKeys.forEach((key) => {
             const append = display.textContent + key.textContent;
             calcMemory.resetOnClick = false;
             return updateDisplay(append);
+        } else if (display.textContent === '0') {
+            display.textContent = '';
+            const append = display.textContent + key.textContent;
+            return updateDisplay(append);
         }
         const append = display.textContent + key.textContent;
         return updateDisplay(append);
@@ -132,12 +136,29 @@ equal.addEventListener('click', () => {
     calcMemory.resetOnClick = true;
 })
 
+
+function fakeClick(button) {
+    button.dispatchEvent(new Event('click'));
+}
+
 const signChange = document.querySelector('.sign');
 signChange.addEventListener('click', () => {
-    if (display.textContent.includes('-')) {
-        display.textContent = display.textContent.replace('-','');
+    fakeClick([...operations].find(button => button.textContent === '*'));
+    display.textContent = '-1';
+    calcMemory.resetOnClick = false;
+    fakeClick(equal);
+})
+
+const backspace = document.querySelector('.backspace');
+backspace.addEventListener('click', () => {
+    if (display.textContent === '0') {
+        return
+    } else if (display.textContent.length === 1) {
+        display.textContent = '0';
+        calcMemory.previousNum = null;
+        calcMemory.currentNum = null;
     } else {
-        display.textContent = '-' + display.textContent;
+        display.textContent = display.textContent.slice(0,-1);
     }
 })
 
@@ -151,6 +172,3 @@ clear.addEventListener('click', () => {
     calcMemory.continue = true;
     calcMemory.hold = false;
 })
-
-/*
-when should current num change? only if */
