@@ -57,7 +57,7 @@ operations.forEach((key) => {
             calcMemory.operation = add;
             calcMemory.resetOnClick = true;
         } else if (key.textContent === '-') {
-            calcMemory.operation === subtract;
+            calcMemory.operation = subtract;
             calcMemory.resetOnClick = true;
         } else if (key.textContent === '*') {
             calcMemory.operation = multiply;
@@ -75,11 +75,10 @@ equal.addEventListener('click', () => {
     return updateDisplay(result);
 })
 
-/*
-logic:
-first num in previous num
-op
-second num in current num
-operate
-result in previous num
-current num null */
+const clear = document.querySelector('.clear');
+clear.addEventListener('click', () => {
+    display.textContent = '';
+    calcMemory.previousNum = null;
+    calcMemory.operation = null;
+    calcMemory.resetOnClick = true;
+})
