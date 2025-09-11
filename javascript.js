@@ -71,6 +71,7 @@ function manageCalculatorNumbers(num) {
         calcMemory.previousNum = num;
     } else if (calcMemory.hold === true && calcMemory.continue === true){
         let results;
+        calcMemory.previousNum = display.textContent;
         results = operate(calcMemory.operation, calcMemory.previousNum, calcMemory.currentNum);
         calcMemory.previousNum = results;
         results = rounding(results);
@@ -129,6 +130,15 @@ equal.addEventListener('click', () => {
     calcMemory.hold = true;
     calcMemory.continue = false;
     calcMemory.resetOnClick = true;
+})
+
+const signChange = document.querySelector('.sign');
+signChange.addEventListener('click', () => {
+    if (display.textContent.includes('-')) {
+        display.textContent = display.textContent.replace('-','');
+    } else {
+        display.textContent = '-' + display.textContent;
+    }
 })
 
 const clear = document.querySelector('.clear');
